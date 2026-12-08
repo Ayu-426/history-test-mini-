@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>総合 一問一答アプリ（歴史・化学）</title>
+<style>
+:root {
+  --p: #2563eb;       /* Primary Color (History) */
+  --p-chem: #059669;  /* Primary Color (Chemistry) */
+  --b: #e2e8f0;       /* Border */
+  --bg: #f8fafc;      /* Background */
+  --t: #1e293b;       /* Text */
+  --c-ok: #16a34a;    /* Correct Green */
+  --c-ng: #dc2626;    /* Wrong Red */
+  --bg-ok: #dcfce7;
+  --bg-ng: #fee2e2;
+}
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--bg); color: var(--t); margin: 0; padding: 16px;
+  display: flex; justify-content: center;
+}
+.bx {
+  width: 100%; max-width: 680px; background: #fff; border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.08); padding: 24px; box-sizing: border-box;
+  position: relative;
+}
+h1 { font-size: 1.4rem; margin: 0 0 20px; text-align: center; color: var(--t); }
+h2 { font-size: 1.2rem; margin: 0 0 16px; color: var(--t); border-bottom: 2px solid var(--b); padding-bottom: 8px; }
+
+/* Utilities */
+.flex { display: flex; gap: 8px; flex-wrap: wrap; }
+.flex-col { display: flex; flex-direction: column; gap: 12px; }
+.w-full { width: 100%; }
+.center { text-align: center; justify-content: center; }
+.mt-2 { margin-top: 16px; }
+.mb-2 { margin-bottom: 16px; }
+
+/* Buttons & Inputs */
+button, select, input {
+  font-size: 1rem; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--b);
+  outline: none; transition: all 0.2s; font-family: inherit;
+}
+button { cursor: pointer; font-weight: bold; background: #fff; color: var(--t); }
+button:active { transform: scale(0.98); }
+.btn-primary { background: var(--p); color: #fff; border-color: var(--p); }
+.btn-primary:hover { opacity: 0.9; }
+.btn-secondary { background: #f1f5f9; }
+.btn-secondary:hover { background: #e2e8f0; }
+
+/* Subject Tabs */
+.subj-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+.subj-tab { flex: 1; padding: 14px; font-size: 1.1rem; border: 2px solid var(--b); background: #fff; color: #64748b; }
+.subj-tab.active-hist { border-color: var(--p); background: #eff6ff; color: var(--p); }
+.subj-tab.active-chem { border-color: var(--p-chem); background: #ecfdf5; color: var(--p-chem); }
+
+/* Quiz Modes */
+.modes { display: flex; background: #f1f5f9; border-radius: 8px; padding: 4px; gap: 4px; margin-bottom: 16px; }
+.mode-btn { flex: 1; background: transparent; border: none; padding: 8px; color: #64748b; font-weight: bold; }
+.mode-btn.on { background: #fff; color: var(--p); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+
+/* Quiz Area */
+.prog { display: flex; justify-content: space-between; font-size: 0.9rem; color: #64748b; margin-bottom: 10px; }
+.badge { display: inline-block; background: #f1f5f9; color: var(--t); padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; margin-bottom: 12px; border: 1px solid var(--b); }
+.q-txt { font-size: 1.15rem; line-height: 1.6; margin-bottom: 20px; min-height: 60px; }
+
+input[type=text] { flex: 1; padding: 12px; border: 2px solid var(--b); }
+input[type=text]:focus { border-color: var(--p); }
+
+.ch { width: 100%; text-align: left; padding: 14px 16px; background: #fff; border: 2px solid var(--b); color: var(--t); }
+.ch:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; }
+.ch.ok { background: var(--bg-ok); border-color: var(--c-ok); color: var(--c-ok); font-weight: bold; }
+.ch.ng { background: var(--bg-ng); border-color: var(--c-ng); color: var(--c-ng); }
+
+/* Feedback */
+.fb { padding: 16px; border-radius: 8px; margin-bottom: 16px; display: none; }
+.fb.ok { background: var(--bg-ok); border: 1px solid #86efac; color: #166534; }
+.fb.ng { background: var(--bg-ng); border: 1px solid #fca5a5; color: #991b1b; }
+.fb-ans { font-size: 1.2rem; font-weight: bold; margin: 6px 0; }
+.fb-note { font-size: 0.9rem; opacity: 0.9; margin-top: 6px; }
+
+/* Loading */
+.ldr { border: 4px solid #f3f3f3; border-top: 4px solid var(--p); border-radius: 50%; width: 40px; height: 40px; animation: sp 1s linear infinite; margin: 60px auto; display: none; }
+@keyframes sp { 0% { transform: rotate(0deg) } 100% { transform: rotate(360deg) } }
+
+/* Result Table */
+.res-table-wrap { max-height: 400px; overflow-y: auto; overflow-x: auto; border: 1px solid var(--b); border-radius: 8px; margin: 20px 0; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem; white-space: nowrap; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--b); }
+th { background: #f8fafc; font-weight: bold; position: sticky; top: 0; box-shadow: 0 1px 0 var(--b); }
+tr:nth-child(even) { background: #fdfdfd; }
+td.td-q { white-space: normal; min-width: 200px; line-height: 1.4; font-size: 0.9rem; }
+td.td-a { white-space: normal; min-width: 120px; font-weight: bold; color: var(--p); }
+.ico-ok { color: var(--c-ok); font-weight: bold; font-size: 1.1rem; }
+.ico-ng { color: var(--c-ng); font-weight: bold; font-size: 1.1rem; }
+
+/* Subject Color Overrides */
+body[data-subj="chem"] { --p: var(--p-chem); }
+body[data-subj="chem"] td.td-a { color: var(--p-chem); }
+</style>
+</head>
+<body>
+
+<div class="bx">
+  
+  <!-- HOME SCREEN -->
+  <div id="homeScreen">
+    <h1>総合 一問一答アプリ</h1>
+    
+    <div class="subj-tabs">
+      <button class="subj-tab active-hist" id="tabHist" onclick="setSubject('hist')">🏛️ 歴史総合</button>
+      <button class="subj-tab" id="tabChem" onclick="setSubject('chem')">🧪 化学基礎</button>
+    </div>
+    
+    <div class="flex-col mb-2">
+      <label style="font-weight:bold; font-size:0.95rem;">出題範囲を選択</label>
+      <select id="catSelect" class="w-full"></select>
+    </div>
+
+    <button class="btn-primary w-full" style="padding: 14px; font-size: 1.1rem;" onclick="startQuiz(false)">スタート / シャッフル 🚀</button>
+  </div>
+
+  <div id="loader" class="ldr"></div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quizScreen" style="display:none;">
+    <div class="modes">
+      <button class="mode-btn on" id="modeChoice" onclick="setMode('choice')">🔘 4択モード</button>
+      <button class="mode-btn" id="modeInput" onclick="setMode('input')">⌨️ 入力モード</button>
+    </div>
+
+    <div class="prog">
+      <span id="qCount"></span>
+      <span id="scoreCount"></span>
+    </div>
+    <div><span class="badge" id="uBadge"></span></div>
+    
+    <div class="q-txt" id="qText"></div>
+    
+    <div class="flex-col mb-2" id="choiceGroup"></div>
+    
+    <div class="flex mb-2" id="inputGroup" style="display:none;">
+      <input type="text" id="userInput" placeholder="解答を入力（空欄で答えを見る）" autocomplete="off">
+      <button class="btn-primary" id="btnSubmit" onclick="checkInput()">解答する</button>
+    </div>
+
+    <div class="fb" id="fbBox">
+      <div id="fbTitle" style="font-weight:700;"></div>
+      <div class="fb-ans" id="fbAns"></div>
+      <div class="fb-note" id="fbNote"></div>
+    </div>
+
+    <div class="flex" style="justify-content: flex-end;">
+      <button class="btn-secondary" id="btnOverride" style="display:none;" onclick="markAsCorrect()">正解にする</button>
+      <button class="btn-primary" id="btnNext" style="display:none;" onclick="nextQuestion()">次の問題へ ➔</button>
+    </div>
+    
+    <div class="center mt-2" style="display:flex;">
+       <button class="btn-secondary" style="font-size:0.85rem;" onclick="goHome()">🏠 ホームへ戻る(中断)</button>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="resultScreen" class="rs">
+    <h2>演習終了！</h2>
+    <div style="font-size:2rem; font-weight:bold; color:var(--p); margin:10px 0;" id="finalScore"></div>
+    <p id="resultMsg" style="font-weight:bold;"></p>
+
+    <!-- Result Table -->
+    <div class="res-table-wrap">
+      <table id="resTable">
+        <thead>
+          <tr>
+            <th style="width:40px;">No.</th>
+            <th style="width:50px;">判定</th>
+            <th>問題</th>
+            <th>正解</th>
+          </tr>
+        </thead>
+        <tbody id="resTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="flex center mt-2">
+      <button class="btn-primary" onclick="goHome()">🏠 ホームへ戻る</button>
+      <button class="btn-secondary" id="btnRetryNg" onclick="startQuiz(true)">❌ 間違えた問題だけ復習</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Data Setup
+const DATA = {
+  hist: {
+    label: "歴史総合",
+    units: { 12:"プリント12", 13:"プリント13", 14:"プリント14", 15:"プリント15" },
+    items: [[12,"1825年、専制打倒・農奴制廃止を掲げてロシアで起こった反乱は？","デカブリストの乱","皇帝ニコライ1世によって鎮圧されました。","デカブリスト"],[12,"19世紀前半、民主化運動や民族独立を徹底的に弾圧したロシアが呼ばれた異名は？","ヨーロッパの憲兵","ポーランド蜂起（1830）やハンガリー独立運動（1848）などを弾圧しました。"],[12,"ロシアの南下政策と、それに絡んだヨーロッパ列強（露・英・仏・墺）の対立をめぐる国際問題を何というか？","東方問題","ロシアは冬でも凍らない港（不凍港）を求めて南下しました。"],[12,"1829年のアドリアノーブル条約でギリシアの独立承認とともにロシア商船の自由航行権が認められた両海峡は、黒海と何海峡か？","ダーダネルス・ボスフォラス海峡","黒海と地中海を結ぶ重要な海峡です。","ダーダネルス","ボスフォラス","ダーダネルス海峡","ボスフォラス海峡","ボスフォラス・ダーダネルス海峡"],[12,"エジプト=トルコ戦争（1831〜40年）を起こしたエジプト総督は誰か？","ムハンマド＝アリー","宗主国オスマン帝国と2度にわたり戦いました。","ムハンマドアリー","ムハンマド・アリー"],[12,"第1次エジプト=トルコ戦争の支援の見返りに、ロシアが両海峡の軍艦航行独占権を獲得した1833年の条約は？","ウンキャル＝スケレッシ条約","これに慌てたイギリスが介入し、のちに海峡協定で中立化されました。","ウンキャルスケレッシ条約","ウンキャル・スケレッシ条約"],[12,"クリミア戦争（1853〜56年）の講和条約で、黒海の中立化などを定めた1856年の条約は？","パリ条約","これによりロシアの南下政策は失敗に終わりました。"],[12,"クリミア戦争後、「大改革」と呼ばれる上からの近代化を進め、1861年に農奴解放令を発布したロシア皇帝は？","アレクサンドル2世","1881年にナロードニキの一部によって暗殺されました。","アレクサンドル二世"],[12,"1861年の農奴解放令において、土地所有権は個々の農民ではなく何と呼ばれる農村共同体が持ったか？","ミール","土地は有償で分与され、農民の不満は残りました。"],[12,"1870年代、「ヴ＝ナロード（人民の中へ）」を掲げて農民の啓蒙を行った都市の知識人階級（インテリゲンツィア）による運動は？","ナロードニキ運動","農民に受け入れられず、一部はテロリズムへ向かいました。","ナロードニキ","人民主義"],[12,"1870年代、バルカン半島でロシアを中心にスラヴ民族の結束を図ろうと高まった民族意識を何というか？","パン＝スラヴ主義","これを口実にロシア=トルコ戦争が起こりました。","パンスラヴ主義","パン・スラヴ主義"],[12,"1878年、ロシア=トルコ戦争に勝利したロシアがオスマン帝国と結び、大ブルガリアの建国などを定めた条約は？","サン＝ステファノ条約","イギリスとオーストリアが反発し、ベルリン会議が開かれるきっかけとなりました。","サンステファノ条約","サン・ステファノ条約"],[12,"1878年のベルリン会議で「誠実な仲介人」として調停役を務めたドイツ帝国の宰相は誰か？","ビスマルク","ベルリン条約によりブルガリアの領土は縮小され、ロシアの南下は挫折しました。"],[13,"1787年に制定され、共和政・連邦制・三権分立を特徴としたアメリカの基本法は？","合衆国憲法","憲法をめぐり連邦派（フェデラリスト）と反連邦派（州権派）が対立しました。","アメリカ合衆国憲法"],[13,"反連邦派（州権派）の中心人物であり、のちに第3代大統領としてルイジアナを買収した人物は？","ジェファソン","1803年にフランスからミシシッピ川以西のルイジアナを買収しました。","トマス＝ジェファソン"],[13,"19世紀初頭、アメリカ南部がイギリスへ輸出し、自由貿易を推進する背景となった農作物は？","綿花","北部は保護貿易を求め、南部と対立しました。","綿"],[13,"1812〜14年の米英戦争は、イギリスからの経済的自立につながったことから「第二次何戦争」とも呼ばれるか？","第二次独立戦争","この戦争を機に「アメリカ人意識」が高まり、国歌「星条旗」も生まれました。","独立戦争","独立"],[13,"1823年、第5代大統領が発表した、アメリカとヨーロッパの相互内政不干渉を唱えた外交方針は？","モンロー宣言","ラテンアメリカ諸国の独立を擁護し、のちの孤立主義の基本方針となりました。","モンロー主義"],[13,"西漸運動（フロンティアの開拓）において、領土の西方拡大を正当化するスローガンとなった「明白な運命」をカタカナで何というか？","マニフェスト＝デスティニー","神から与えられた使命として西部開拓が進められました。","マニフェストデスティニー","マニフェスト・デスティニー"],[13,"1846〜48年のアメリカ＝メキシコ戦争の結果、金鉱が発見されてゴールドラッシュ（1849〜）が起こった場所は？","カリフォルニア","これにより西部への移住が急増しました。"],[13,"1853年に日本へ派遣され、翌年の日本の開国（日米和親条約）を実現させたアメリカ東インド艦隊司令長官は？","ペリー","太平洋地域への関心を強めたアメリカが派遣しました。","マシュー＝ペリー"],[13,"1830年、第7代ジャクソン大統領のもとで制定され、先住民（チェロキー族など）が「涙の旅路」と呼ばれる強制移住を強いられた法律は？","強制移住法","西部開拓は先住民の土地を奪いながら進められました。","インディアン強制移住法"],[13,"1860年、「西部への奴隷制拡大反対」を訴えて第16代大統領に当選した共和党の人物は？","リンカン","これに反発した南部11州が合衆国から離脱し、アメリカ連合国を結成しました。","エイブラハム＝リンカン","リンカーン"],[13,"1861〜65年の南北戦争中、1862年にリンカンが制定した、開拓農民に無償で土地を分配する開拓者優遇政策の法律は？","ホームステッド法","中立派の北部支持を取り付ける狙いがありました。"],[13,"1863年、リンカンが南部を含むすべての奴隷解放を宣言した出来事は？","奴隷解放宣言","この年、ゲティスバーグの戦いで北部が勝利し戦局が逆転しました。"],[13,"1869年に開通し、東部と太平洋岸を結んだ交通網は何か？","大陸横断鉄道","建設にはアイルランド系や中国系移民（苦力）が従事しました。","最初の大陸横断鉄道"],[14,"16世紀前半、オスマン帝国の最盛期（最大版図）を築いたスルタンは誰か？","スレイマン1世","16世紀後半から領土拡大の勢いは衰えていきます。","スレイマン一世"],[14,"1699年、オスマン帝国がハンガリーのほとんどをオーストリアに割譲した条約は？","カルロヴィッツ条約","これ以降、オスマン帝国の領土縮小が続きます。"],[14,"1839年のギュルハネ勅令に始まる、アブデュルメジト1世による「上からの改革（恩恵改革）」を何というか？","タンジマート","全国民の法の下の平等などを掲げましたが、表面的な西洋近代化にとどまりました。"],[14,"1876年、ミドハト＝パシャらが起草して発布された、アジア初の近代憲法は？","オスマン帝国憲法","日本の大日本帝国憲法（1889年）よりも早く制定されました。","ミドハト憲法"],[14,"オスマン帝国憲法で掲げられた、宗教・民族の違いを問わず法の前での臣民の平等を認める理念は？","オスマン主義","翌1877年の露土戦争を口実にアブデュルハミト2世によって憲法は停止されました。"],[14,"1908年、停止されていたミドハト憲法を復活させ、立憲君主政を樹立した革命は？","青年トルコ革命","30年ぶりに憲法が復活しました。"],[14,"1869年、フランス人レセップスらによってエジプトに開通した運河は？","スエズ運河","建設費用によりエジプト財政は悪化し、英仏の外債に頼るようになりました。"],[14,"1875年、財政難のエジプトからスエズ運河株を買収したイギリスの保守党首相は誰か？","ディズレーリ","以後、英仏は対立しながら運河を共同経営しました。"],[14,"1881〜82年、アフガーニーのパン＝イスラーム主義の影響を受け、「エジプト人のエジプト」を掲げて蜂起した運動は？","ウラービー運動","イギリスの自由党グラッドストン内閣に鎮圧され、エジプトは事実上イギリスの保護国となりました。","ウラービーの反乱","オラービー運動"],[14,"1744年頃、原始イスラーム教への復帰を唱えるワッハーブ派がアラビアの豪族サウード家の協力を得て建国した国は？","ワッハーブ王国","アラビア半島におけるアラブ人の民族的自覚の高まりの中で建国されました。"],[14,"サファヴィー朝の滅亡後、1796年にイラン全土を統一した王朝は？","カージャール朝","少数のトルコ人（スンナ派）が多数のイラン人（シーア派）を支配する不安定な体制でした。"],[14,"1828年、ロシアとの戦いに敗れたイランがアルメニアの大半を失った条約は？","トルコマンチャーイ条約","北からはロシア、東からは英領インドの侵略を受けました。"],[14,"1891年、イギリスによるタバコ専売権獲得と国王に対してイランで起こった抗議運動は？","タバコ＝ボイコット運動","1905年にはイラン立憲革命へとつながりました。","タバコボイコット運動","タバコ・ボイコット運動"],[14,"1907年、イラン立憲革命を挫折させ、イラン・アフガニスタンをロシアとイギリスの勢力範囲に分割した協商は？","英露協商","アフガニスタンはイギリスの勢力範囲と認められました。"],[15,"1526年、バーブルによってデリーを首都として建国されたイスラーム王朝は？","ムガル帝国","第6代皇帝アウラングゼーブの時代に最大領土となりました。"],[15,"1623年、イギリスがオランダによってモルッカ諸島から締め出され、インド貿易へ転換するきっかけとなった事件は？","アンボイナ事件","以後、イギリスはマドラス・ボンベイ・カルカッタを拠点にインド進出を進めました。"],[15,"1664年、フランス東インド会社を再建し、ポンディシェリなどを拠点にインド経営を展開したルイ14世の財務総監は？","コルベール","インド産綿布（キャラコ）の輸入をめぐり英仏が対立しました。"],[15,"1757年、イギリスがフランス・ベンガル太守連合軍を破り、インド東岸の支配権を確立した戦いは？","プラッシーの戦い","1765年にはベンガル地方の徴税権と行政権を獲得しました。"],[15,"イギリスのインド支配下において、英の直接支配地域と併存した（全体の約45%を占めた）現地の王侯による支配地域を何というか？","藩王国","軍事・外交権はイギリス東インド会社が握っていました。"],[15,"植民地統治下のインド北部に導入された、現地の地主に徴税を請け負わせる間接的な地税制度は？","ザミーンダーリー制","南部では自作農（ライヤット）から直接徴税するライヤットワーリー制が導入されました。"],[15,"1857年、新式銃の弾薬包問題をきっかけとしたインド人傭兵（シパーヒー）の反乱から発展した大規模な反乱は？","インド大反乱","この結果、ムガル帝国は滅亡し、東インド会社も解散してイギリス本国の直接統治が始まりました。","セポイの反乱","シパーヒーの反乱"],[15,"1877年、イギリス首相ディズレーリの主導でヴィクトリア女王が皇帝を兼ねて成立した（首都カルカッタ）国は？","インド帝国","風刺画『新しい王冠を古い王冠と』でも描かれました。"],[15,"インドの指導者ナオロージーが批判した、自由貿易政策や本国への送金によってインドから富が奪われる構造を何というか？","富の流出","インドの貿易黒字は本国へ送金され、イギリスの国際収支の赤字補填に役立ちました。","一方的な富の流出"],[15,"1905年にイギリスが出したベンガル分割令に反対し、翌1906年のカルカッタ大会で国民会議派が採択した4綱領をすべて挙げよ（代表1つでも可）。","スワデーシ・スワラージ・英貨排斥・民族教育","スワデーシ（国産品愛用）・スワラージ（自治獲得）・英貨排斥（イギリス製品不買）・民族教育（ナショナリズム）です。","スワデーシ","スワラージ","英貨排斥","民族教育"]]
+  },
+  chem: {
+    label: "化学基礎",
+    units: { "C1":"C1：酸・塩基", "C2":"C2：中和・塩", "C3":"C3：酸化還元" },
+    items: [["C1","水に溶けて水素イオン（H+）を生じる物質を酸、水酸化物イオン（OH-）を生じる物質を塩基とする定義を何というか？","アレニウスの定義","1884年にアレニウスが提唱しました。","アレニウス"],["C1","水素イオン（H+）を与える物質を酸、受け取る物質を塩基とする定義を何というか？","ブレンステッド・ローリーの定義","水溶液以外の反応にも適用できる広い定義です。","ブレンステッドローリーの定義","ブレンステッド・ローリー","ブレンステッドローリー"],["C1","硫酸（H2SO4）は何価の酸か？（数字で答えよ）","2価","水中で2つのH+を放出できます。","2"],["C1","水酸化ナトリウム（NaOH）は何価の塩基か？（数字で答えよ）","1価","水中で1つのOH-を放出できます。","1"],["C1","アンモニア（NH3）は水溶液中で何性の弱塩基として働くか？","塩基性","水分子からH+を受け取り、OH-を生じます。","塩基"],["C1","酢酸（CH3COOH）は何価の酸か？（数字で答えよ）","1価","COOHのHのみが電離します。","1"],["C1","塩化水素（HCl）、硝酸（HNO3）、硫酸（H2SO4）などのように、電離度が1に近い酸をまとめて何というか？","強酸","水中でほぼ完全に電離します。"],["C1","電離度が非常に小さく、水溶液中でごく一部しか電離しない塩基をまとめて何というか？","弱塩基","アンモニアなどが該当します。"],["C2","水素イオン濃度[H+]が 1.0 × 10^-3 mol/L の水溶液のpHはいくつか？","3","pH = -log10[H+] より求められます。"],["C2","pHが7より小さい水溶液の液性は何性か？","酸性","pHが7で中性、7より大きいと塩基性です。"],["C2","酸のH+と塩基のOH-が結びついて水（H2O）ができる反応を何というか？","中和反応","発熱反応であり、この熱を中和熱と呼びます。","中和"],["C2","中和反応によって水とともに生じる、酸の陰イオンと塩基の陽イオンからなる化合物を何というか？","塩","「しお」ではなく「えん」と読みます。","えん"],["C2","強酸と強塩基からなる正塩（例：NaCl）の水溶液は何性を示すか？","中性","加水分解しないため中性となります。"],["C2","強酸と弱塩基からなる正塩（例：NH4Cl）の水溶液は何性を示すか？","酸性","弱塩基の陽イオンが加水分解してH+を生じます。"],["C2","弱酸と強塩基からなる正塩（例：CH3COONa）の水溶液は何性を示すか？","塩基性","弱酸の陰イオンが加水分解してOH-を生じます。"],["C2","中和滴定において、酸性から塩基性に変わる変色域（pH8.0〜9.8）を持ち、無色から赤色に変化する指示薬は何か？","フェノールフタレイン","弱酸と強塩基の滴定などに適しています。"],["C2","中和滴定において、酸性から塩基性に変わる変色域（pH3.1〜4.4）を持ち、赤色から黄色に変化する指示薬は何か？","メチルオレンジ","強酸と弱塩基の滴定などに適しています。"],["C3","物質が酸素と化合する反応を何というか？","酸化","逆に酸素を失う反応は還元です。"],["C3","物質が電子を失う反応を何というか？","酸化","酸化数が増加する反応でもあります。"],["C3","物質が電子を受け取る反応を何というか？","還元","酸化数が減少する反応でもあります。"],["C3","物質が水素を失う反応を何というか？","酸化","逆に水素を受け取る反応は還元です。"],["C3","単体中の原子の酸化数はいくつと定義されているか？","0","例として H2、O2、Cu などの原子はすべて0です。"],["C3","化合物中の水素原子の酸化数は原則としていくつか？（符号もつけよ）","+1","金属の水素化物（NaHなど）では例外的に-1となります。","1"],["C3","化合物中の酸素原子の酸化数は原則としていくつか？（符号もつけよ）","-2","過酸化物などでは例外があります。"],["C3","過酸化水素（H2O2）の中の酸素原子の酸化数は例外的にいくつか？（符号もつけよ）","-1","H2O2の場合のみ、酸素の酸化数は-1です。"],["C3","硫化水素（H2S）の中の硫黄原子の酸化数はいくつか？（符号もつけよ）","-2","Hが+1であることから計算できます。"],["C3","硫酸（H2SO4）の中の硫黄原子の酸化数はいくつか？（符号もつけよ）","+6","H(+1)×2 + S + O(-2)×4 = 0 より求めます。","6"],["C3","アンモニア（NH3）の中の窒素原子の酸化数はいくつか？（符号もつけよ）","-3","N + H(+1)×3 = 0 より求めます。"],["C3","硝酸（HNO3）の中の窒素原子の酸化数はいくつか？（符号もつけよ）","+5","H(+1) + N + O(-2)×3 = 0 より求めます。","5"],["C3","二酸化硫黄（SO2）の中の硫黄原子の酸化数はいくつか？（符号もつけよ）","+4","S + O(-2)×2 = 0 より求めます。","4"],["C3","相手の物質を酸化し、自身は還元される（電子を受け取る）物質を何というか？","酸化剤","過マンガン酸カリウムなどが代表例です。"],["C3","相手の物質を還元し、自身は酸化される（電子を失う）物質を何というか？","還元剤","硫化水素などが代表例です。"],["C3","強力な酸化剤として働く過マンガン酸カリウム（KMnO4）において、マンガン原子の酸化数はいくつか？（符号もつけよ）","+7","K(+1) + Mn + O(-2)×4 = 0 より求めます。","7"],["C3","酸化剤として働く二クロム酸カリウム（K2Cr2O7）において、クロム原子の酸化数はいくつか？（符号もつけよ）","+6","K(+1)×2 + Cr×2 + O(-2)×7 = 0 より求めます。","6"],["C3","多原子イオンである硫酸イオン（SO4 2-）において、硫黄原子の酸化数はいくつか？（符号もつけよ）","+6","S + O(-2)×4 = -2 より求めます。","6"]]
+  }
+};
+
+// Pre-build distractors per category
+const POOLS = { hist: { all:[] }, chem: { all:[] } };
+['hist', 'chem'].forEach(subj => {
+  DATA[subj].items.forEach(x => {
+    const cat = x[0], ans = x[2];
+    if(!POOLS[subj][cat]) POOLS[subj][cat] = [];
+    POOLS[subj][cat].push(ans);
+    POOLS[subj].all.push(ans);
+  });
+});
+
+let currentSubj = 'hist';
+let currentMode = 'choice';
+let qs = [];           // current queue of questions
+let sessionRes = [];   // { q: arr, ok: bool, no: int }
+let idx = 0;
+let sc = 0;
+let answered = false;
+
+const $ = id => document.getElementById(id);
+
+// Utils
+const shf = a => { const r = [...a]; for(let i=r.length-1; i>0; i--) { const j=Math.random()*(i+1)|0; [r[i], r[j]] = [r[j], r[i]]; } return r; };
+const nrm = s => s.trim().replace(/[＝=・･\s　+＋-−]/g,'').replace(/[Ａ-Ｚａ-ｚ０-９]/g, c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).toLowerCase();
+
+// Navigation & Initialization
+function setSubject(s) {
+  currentSubj = s;
+  document.body.setAttribute('data-subj', s);
+  
+  $('tabHist').className = `subj-tab ${s==='hist'?'active-hist':''}`;
+  $('tabChem').className = `subj-tab ${s==='chem'?'active-chem':''}`;
+  
+  const sel = $('catSelect');
+  sel.innerHTML = `<option value="all">全範囲 (${DATA[s].label})</option>`;
+  Object.entries(DATA[s].units).forEach(([k,v]) => {
+    sel.innerHTML += `<option value="${k}">${v}</option>`;
+  });
+}
+
+function goHome() {
+  $('quizScreen').style.display = 'none';
+  $('resultScreen').style.display = 'none';
+  $('homeScreen').style.display = 'block';
+}
+
+function startQuiz(onlyNg) {
+  $('homeScreen').style.display = 'none';
+  $('resultScreen').style.display = 'none';
+  $('loader').style.display = 'block';
+  
+  setTimeout(() => {
+    if(onlyNg) {
+      qs = shf(sessionRes.filter(r => !r.ok).map(r => r.q));
+    } else {
+      const cat = $('catSelect').value;
+      const allItems = DATA[currentSubj].items;
+      qs = shf(cat === 'all' ? allItems : allItems.filter(x => String(x[0]) === cat));
+    }
+    sessionRes = []; idx = 0; sc = 0;
+    
+    $('loader').style.display = 'none';
+    $('quizScreen').style.display = 'block';
+    loadQ();
+  }, 300);
+}
+
+function setMode(m) {
+  currentMode = m;
+  $('modeChoice').className = `mode-btn ${m==='choice'?'on':''}`;
+  $('modeInput').className = `mode-btn ${m==='input'?'on':''}`;
+  if($('quizScreen').style.display !== 'none' && !answered) renderQ();
+}
+
+// Quiz Logic
+function loadQ() {
+  answered = false;
+  const q = qs[idx];
+  $('qCount').textContent = `問題 ${idx+1} / ${qs.length}`;
+  $('scoreCount').textContent = `正解: ${sc}`;
+  $('uBadge').textContent = DATA[currentSubj].units[q[0]];
+  $('qText').textContent = q[1];
+  
+  $('fbBox').style.display = 'none';
+  $('fbBox').className = 'fb';
+  $('btnOverride').style.display = 'none';
+  $('btnNext').style.display = 'none';
+  
+  renderQ();
+}
+
+function renderQ() {
+  const q = qs[idx];
+  if(currentMode === 'choice') {
+    $('choiceGroup').style.display = 'flex';
+    $('inputGroup').style.display = 'none';
+    
+    const fg = document.createDocumentFragment();
+    let sm = POOLS[currentSubj][q[0]].filter(a => a !== q[2]);
+    let pk = shf(sm).slice(0, 3);
+    if(pk.length < 3) {
+      let oth = POOLS[currentSubj].all.filter(a => a !== q[2] && !pk.includes(a));
+      pk = pk.concat(shf(oth).slice(0, 3 - pk.length));
+    }
+    
+    shf([q[2], ...pk]).forEach(t => {
+      const b = document.createElement('button');
+      b.className = 'ch'; b.textContent = t;
+      b.onclick = () => checkChoice(b, t);
+      fg.appendChild(b);
+    });
+    $('choiceGroup').replaceChildren(fg);
+  } else {
+    $('choiceGroup').style.display = 'none';
+    $('inputGroup').style.display = 'flex';
+    $('userInput').value = '';
+    $('userInput').disabled = false;
+    $('btnSubmit').style.display = 'inline-block';
+    $('userInput').focus();
+  }
+}
+
+function checkChoice(btn, t) {
+  if(answered) return; answered = true;
+  const q = qs[idx], ok = (t === q[2]);
+  $('choiceGroup').querySelectorAll('.ch').forEach(x => {
+    x.disabled = true;
+    if(x.textContent === q[2]) x.classList.add('ok');
+    else if(x === btn && !ok) x.classList.add('ng');
+  });
+  showFb(ok, q, false, false);
+}
+
+function checkInput() {
+  if(answered) return; answered = true;
+  const q = qs[idx], v = nrm($('userInput').value);
+  const ok = v !== '' && [q[2], ...q.slice(4)].map(nrm).includes(v);
+  $('userInput').disabled = true;
+  $('btnSubmit').style.display = 'none';
+  showFb(ok, q, true, v === '');
+}
+
+function showFb(ok, q, allowOver, isEmp) {
+  $('fbBox').style.display = 'block';
+  $('btnNext').style.display = 'inline-block';
+  
+  // Record result
+  sessionRes.push({ q: q, ok: ok, no: idx + 1 });
+  
+  if(ok) {
+    sc++; $('scoreCount').textContent = `正解: ${sc}`;
+    $('fbBox').classList.add('ok');
+    $('fbTitle').textContent = '⭕ 正解！';
+  } else {
+    $('fbBox').classList.add('ng');
+    $('fbTitle').textContent = isEmp ? '💡 解答' : '❌ 不正解';
+    if(allowOver) $('btnOverride').style.display = 'inline-block';
+  }
+  $('fbAns').textContent = `正解：${q[2]}`;
+  $('fbNote').textContent = q[3] || '';
+  $('btnNext').focus();
+}
+
+function markAsCorrect() {
+  const lastRes = sessionRes[sessionRes.length - 1];
+  if(lastRes && lastRes.q === qs[idx]) lastRes.ok = true;
+  
+  sc++; $('scoreCount').textContent = `正解: ${sc}`;
+  $('fbBox').className = 'fb ok';
+  $('fbTitle').textContent = '⭕ 正解に変更';
+  $('btnOverride').style.display = 'none';
+}
+
+function nextQuestion() {
+  if(++idx < qs.length) loadQ();
+  else showResult();
+}
+
+function showResult() {
+  $('quizScreen').style.display = 'none';
+  $('resultScreen').style.display = 'block';
+  
+  const p = Math.round((sc / qs.length) * 100);
+  $('finalScore').textContent = `${sc} / ${qs.length} 問正解 (${p}%)`;
+  $('resultMsg').textContent = p === 100 ? '完璧です！素晴らしい！' : p >= 80 ? 'よくできました！' : '間違えた問題を復習して定着させましょう。';
+  
+  const ngCount = sessionRes.filter(r => !r.ok).length;
+  $('btnRetryNg').style.display = ngCount > 0 ? 'inline-block' : 'none';
+  
+  // Build Table
+  const tb = $('resTableBody');
+  tb.innerHTML = '';
+  sessionRes.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${r.no}</td>
+      <td class="center ${r.ok ? 'ico-ok' : 'ico-ng'}">${r.ok ? '⭕' : '❌'}</td>
+      <td class="td-q">${r.q[1]}</td>
+      <td class="td-a">${r.q[2]}</td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+$('userInput').onkeypress = e => {
+  if(e.key === 'Enter') { e.preventDefault(); answered ? $('btnNext').click() : checkInput(); }
+};
+
+// Init
+setSubject('hist');
+
+</script>
+</body>
+</html>
