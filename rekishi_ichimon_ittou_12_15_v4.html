@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>歴史総合 一問一答（プリント12〜15）</title>
+<style>
+:root{--p:#2563eb;--b:#e2e8f0;--bg:#f8fafc;--t:#1e293b}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--t);margin:0;padding:16px;display:flex;justify-content:center}
+.bx{width:100%;max-width:640px;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:20px;box-sizing:border-box;position:relative}
+h1{font-size:1.3rem;margin:0 0 14px;text-align:center;color:var(--p)}
+.r{display:flex;flex-wrap:wrap;gap:8px}
+select,button{font-size:1rem;padding:9px 12px;border-radius:8px;border:1px solid var(--b);cursor:pointer}
+select{flex:1;min-width:180px;background:#fff}
+.bp{background:var(--p);color:#fff;border:0;font-weight:700}
+.bp:hover{opacity:.9}
+.bs{background:#f1f5f9;color:var(--t)}
+.ts{display:flex;background:#f1f5f9;border-radius:8px;padding:3px;gap:3px;margin-bottom:14px}
+.tb{flex:1;border:0;background:0 0;padding:7px;border-radius:6px;font-size:.95rem;font-weight:700;color:#64748b}
+.tb.on{background:#fff;color:var(--p);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.p{display:flex;justify-content:space-between;font-size:.85rem;color:#64748b;margin-bottom:8px}
+.bd{display:inline-block;background:#dbeafe;color:#1e40af;font-size:.8rem;padding:3px 8px;border-radius:4px;margin-bottom:8px;font-weight:700}
+.qt{font-size:1.1rem;line-height:1.5;margin-bottom:16px;min-height:60px}
+.ig{display:flex;gap:8px;margin-bottom:14px}
+input{flex:1;font-size:1rem;padding:10px;border:2px solid var(--b);border-radius:8px;outline:0}
+input:focus{border-color:var(--p)}
+.cg{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.ch{width:100%;text-align:left;padding:11px 14px;font-size:1rem;background:#fff;border:2px solid var(--b);border-radius:8px;color:var(--t)}
+.ch:hover:not(:disabled){background:#f8fafc;border-color:#94a3b8}
+.ch.ok{background:#dcfce7;border-color:#16a34a;color:#166534;font-weight:700}
+.ch.ng{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+.fb{padding:14px;border-radius:8px;margin-bottom:14px;display:none}
+.fb.ok{background:#dcfce7;border:1px solid #86efac;color:#166534}
+.fb.ng{background:#fee2e2;border:1px solid #fca5a5;color:#991b1b}
+.a{font-size:1.15rem;font-weight:700;margin:4px 0}
+.n{font-size:.88rem;opacity:.9}
+.act{display:flex;gap:8px;justify-content:flex-end}
+.rs{text-align:center;display:none}
+.sc{font-size:1.8rem;font-weight:700;color:var(--p);margin:16px 0}
+.ldr{border:4px solid #f3f3f3;border-top:4px solid var(--p);border-radius:50%;width:30px;height:30px;animation:sp 1s linear infinite;margin:40px auto;display:none}
+@keyframes sp{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="bx">
+  <h1>歴史総合 一問一答</h1>
+  <div class="ts">
+    <button class="tb on" id="mC">🔘 4択</button>
+    <button class="tb" id="mI">⌨️ 入力</button>
+  </div>
+  <div class="r" style="margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--b)">
+    <select id="cat">
+      <option value="all">全範囲（12〜15）</option>
+      <option value="12">12：ロシアと東方問題</option>
+      <option value="13">13：アメリカの膨張</option>
+      <option value="14">14：オスマンと西アジア</option>
+      <option value="15">15：インドの植民地化</option>
+    </select>
+    <button class="bp" id="bSt">スタート / シャッフル</button>
+  </div>
+  <div id="ldr" class="ldr"></div>
+  <div id="qA" style="display:none">
+    <div class="p"><span id="qC"></span><span id="sC"></span></div>
+    <div><span class="bd" id="ub"></span></div>
+    <div class="qt" id="qt"></div>
+    <div class="cg" id="cg"></div>
+    <div class="ig" id="ig" style="display:none">
+      <input type="text" id="ui" placeholder="解答入力（空欄で答え）" autocomplete="off">
+      <button class="bp" id="bSu">解答する</button>
+    </div>
+    <div class="fb" id="fb">
+      <div id="rt" style="font-weight:700"></div>
+      <div class="a" id="ca"></div>
+      <div class="n" id="nt"></div>
+    </div>
+    <div class="act">
+      <button class="bs" id="bOv" style="display:none">正解にする</button>
+      <button class="bp" id="bNx" style="display:none">次へ ➔</button>
+    </div>
+  </div>
+  <div class="rs" id="rS">
+    <h2>演習終了！</h2>
+    <div class="sc" id="fs"></div>
+    <p id="rm"></p>
+    <div class="r" style="justify-content:center;margin-top:16px">
+      <button class="bp" id="bRa">最初から</button>
+      <button class="bs" id="bRn">間違え復習</button>
+    </div>
+  </div>
+</div>
+<script>
+const U={12:"プリント12",13:"プリント13",14:"プリント14",15:"プリント15"};
+// [cat, q, a, note, alt1, alt2...]
+const D=[[12,"1825年、専制打倒・農奴制廃止を掲げてロシアで起こった反乱は？","デカブリストの乱","皇帝ニコライ1世によって鎮圧されました。","デカブリスト"],[12,"19世紀前半、民主化運動や民族独立を徹底的に弾圧したロシアが呼ばれた異名は？","ヨーロッパの憲兵","ポーランド蜂起（1830）やハンガリー独立運動（1848）などを弾圧しました。"],[12,"ロシアの南下政策と、それに絡んだヨーロッパ列強（露・英・仏・墺）の対立をめぐる国際問題を何というか？","東方問題","ロシアは冬でも凍らない港（不凍港）を求めて南下しました。"],[12,"1829年のアドリアノーブル条約でギリシアの独立承認とともにロシア商船の自由航行権が認められた両海峡は、黒海と何海峡か？","ダーダネルス・ボスフォラス海峡","黒海と地中海を結ぶ重要な海峡です。","ダーダネルス","ボスフォラス","ダーダネルス海峡","ボスフォラス海峡","ボスフォラス・ダーダネルス海峡"],[12,"エジプト=トルコ戦争（1831〜40年）を起こしたエジプト総督は誰か？","ムハンマド＝アリー","宗主国オスマン帝国と2度にわたり戦いました。","ムハンマドアリー","ムハンマド・アリー"],[12,"第1次エジプト=トルコ戦争の支援の見返りに、ロシアが両海峡の軍艦航行独占権を獲得した1833年の条約は？","ウンキャル＝スケレッシ条約","これに慌てたイギリスが介入し、のちに海峡協定で中立化されました。","ウンキャルスケレッシ条約","ウンキャル・スケレッシ条約"],[12,"クリミア戦争（1853〜56年）の講和条約で、黒海の中立化などを定めた1856年の条約は？","パリ条約","これによりロシアの南下政策は失敗に終わりました。"],[12,"クリミア戦争後、「大改革」と呼ばれる上からの近代化を進め、1861年に農奴解放令を発布したロシア皇帝は？","アレクサンドル2世","1881年にナロードニキの一部によって暗殺されました。","アレクサンドル二世"],[12,"1861年の農奴解放令において、土地所有権は個々の農民ではなく何と呼ばれる農村共同体が持ったか？","ミール","土地は有償で分与され、農民の不満は残りました。"],[12,"1870年代、「ヴ＝ナロード（人民の中へ）」を掲げて農民の啓蒙を行った都市の知識人階級（インテリゲンツィア）による運動は？","ナロードニキ運動","農民に受け入れられず、一部はテロリズムへ向かいました。","ナロードニキ","人民主義"],[12,"1870年代、バルカン半島でロシアを中心にスラヴ民族の結束を図ろうと高まった民族意識を何というか？","パン＝スラヴ主義","これを口実にロシア=トルコ戦争が起こりました。","パンスラヴ主義","パン・スラヴ主義"],[12,"1878年、ロシア=トルコ戦争に勝利したロシアがオスマン帝国と結び、大ブルガリアの建国などを定めた条約は？","サン＝ステファノ条約","イギリスとオーストリアが反発し、ベルリン会議が開かれるきっかけとなりました。","サンステファノ条約","サン・ステファノ条約"],[12,"1878年のベルリン会議で「誠実な仲介人」として調停役を務めたドイツ帝国の宰相は誰か？","ビスマルク","ベルリン条約によりブルガリアの領土は縮小され、ロシアの南下は挫折しました。"],[13,"1787年に制定され、共和政・連邦制・三権分立を特徴としたアメリカの基本法は？","合衆国憲法","憲法をめぐり連邦派（フェデラリスト）と反連邦派（州権派）が対立しました。","アメリカ合衆国憲法"],[13,"反連邦派（州権派）の中心人物であり、のちに第3代大統領としてルイジアナを買収した人物は？","ジェファソン","1803年にフランスからミシシッピ川以西のルイジアナを買収しました。","トマス＝ジェファソン"],[13,"19世紀初頭、アメリカ南部がイギリスへ輸出し、自由貿易を推進する背景となった農作物は？","綿花","北部は保護貿易を求め、南部と対立しました。","綿"],[13,"1812〜14年の米英戦争は、イギリスからの経済的自立につながったことから「第二次何戦争」とも呼ばれるか？","第二次独立戦争","この戦争を機に「アメリカ人意識」が高まり、国歌「星条旗」も生まれました。","独立戦争","独立"],[13,"1823年、第5代大統領が発表した、アメリカとヨーロッパの相互内政不干渉を唱えた外交方針は？","モンロー宣言","ラテンアメリカ諸国の独立を擁護し、のちの孤立主義の基本方針となりました。","モンロー主義"],[13,"西漸運動（フロンティアの開拓）において、領土の西方拡大を正当化するスローガンとなった「明白な運命」をカタカナで何というか？","マニフェスト＝デスティニー","神から与えられた使命として西部開拓が進められました。","マニフェストデスティニー","マニフェスト・デスティニー"],[13,"1846〜48年のアメリカ＝メキシコ戦争の結果、金鉱が発見されてゴールドラッシュ（1849〜）が起こった場所は？","カリフォルニア","これにより西部への移住が急増しました。"],[13,"1853年に日本へ派遣され、翌年の日本の開国（日米和親条約）を実現させたアメリカ東インド艦隊司令長官は？","ペリー","太平洋地域への関心を強めたアメリカが派遣しました。","マシュー＝ペリー"],[13,"1830年、第7代ジャクソン大統領のもとで制定され、先住民（チェロキー族など）が「涙の旅路」と呼ばれる強制移住を強いられた法律は？","強制移住法","西部開拓は先住民の土地を奪いながら進められました。","インディアン強制移住法"],[13,"1860年、「西部への奴隷制拡大反対」を訴えて第16代大統領に当選した共和党の人物は？","リンカン","これに反発した南部11州が合衆国から離脱し、アメリカ連合国を結成しました。","エイブラハム＝リンカン","リンカーン"],[13,"1861〜65年の南北戦争中、1862年にリンカンが制定した、開拓農民に無償で土地を分配する開拓者優遇政策の法律は？","ホームステッド法","中立派の北部支持を取り付ける狙いがありました。"],[13,"1863年、リンカンが南部を含むすべての奴隷解放を宣言した出来事は？","奴隷解放宣言","この年、ゲティスバーグの戦いで北部が勝利し戦局が逆転しました。"],[13,"1869年に開通し、東部と太平洋岸を結んだ交通網は何か？","大陸横断鉄道","建設にはアイルランド系や中国系移民（苦力）が従事しました。","最初の大陸横断鉄道"],[14,"16世紀前半、オスマン帝国の最盛期（最大版図）を築いたスルタンは誰か？","スレイマン1世","16世紀後半から領土拡大の勢いは衰えていきます。","スレイマン一世"],[14,"1699年、オスマン帝国がハンガリーのほとんどをオーストリアに割譲した条約は？","カルロヴィッツ条約","これ以降、オスマン帝国の領土縮小が続きます。"],[14,"1839年のギュルハネ勅令に始まる、アブデュルメジト1世による「上からの改革（恩恵改革）」を何というか？","タンジマート","全国民の法の下の平等などを掲げましたが、表面的な西洋近代化にとどまりました。"],[14,"1876年、ミドハト＝パシャらが起草して発布された、アジア初の近代憲法は？","オスマン帝国憲法","日本の大日本帝国憲法（1889年）よりも早く制定されました。","ミドハト憲法"],[14,"オスマン帝国憲法で掲げられた、宗教・民族の違いを問わず法の前での臣民の平等を認める理念は？","オスマン主義","翌1877年の露土戦争を口実にアブデュルハミト2世によって憲法は停止されました。"],[14,"1908年、停止されていたミドハト憲法を復活させ、立憲君主政を樹立した革命は？","青年トルコ革命","30年ぶりに憲法が復活しました。"],[14,"1869年、フランス人レセップスらによってエジプトに開通した運河は？","スエズ運河","建設費用によりエジプト財政は悪化し、英仏の外債に頼るようになりました。"],[14,"1875年、財政難のエジプトからスエズ運河株を買収したイギリスの保守党首相は誰か？","ディズレーリ","以後、英仏は対立しながら運河を共同経営しました。"],[14,"1881〜82年、アフガーニーのパン＝イスラーム主義の影響を受け、「エジプト人のエジプト」を掲げて蜂起した運動は？","ウラービー運動","イギリスの自由党グラッドストン内閣に鎮圧され、エジプトは事実上イギリスの保護国となりました。","ウラービーの反乱","オラービー運動"],[14,"1744年頃、原始イスラーム教への復帰を唱えるワッハーブ派がアラビアの豪族サウード家の協力を得て建国した国は？","ワッハーブ王国","アラビア半島におけるアラブ人の民族的自覚の高まりの中で建国されました。"],[14,"サファヴィー朝の滅亡後、1796年にイラン全土を統一した王朝は？","カージャール朝","少数のトルコ人（スンナ派）が多数のイラン人（シーア派）を支配する不安定な体制でした。"],[14,"1828年、ロシアとの戦いに敗れたイランがアルメニアの大半を失った条約は？","トルコマンチャーイ条約","北からはロシア、東からは英領インドの侵略を受けました。"],[14,"1891年、イギリスによるタバコ専売権獲得と国王に対してイランで起こった抗議運動は？","タバコ＝ボイコット運動","1905年にはイラン立憲革命へとつながりました。","タバコボイコット運動","タバコ・ボイコット運動"],[14,"1907年、イラン立憲革命を挫折させ、イラン・アフガニスタンをロシアとイギリスの勢力範囲に分割した協商は？","英露協商","アフガニスタンはイギリスの勢力範囲と認められました。"],[15,"1526年、バーブルによってデリーを首都として建国されたイスラーム王朝は？","ムガル帝国","第6代皇帝アウラングゼーブの時代に最大領土となりました。"],[15,"1623年、イギリスがオランダによってモルッカ諸島から締め出され、インド貿易へ転換するきっかけとなった事件は？","アンボイナ事件","以後、イギリスはマドラス・ボンベイ・カルカッタを拠点にインド進出を進めました。"],[15,"1664年、フランス東インド会社を再建し、ポンディシェリなどを拠点にインド経営を展開したルイ14世の財務総監は？","コルベール","インド産綿布（キャラコ）の輸入をめぐり英仏が対立しました。"],[15,"1757年、イギリスがフランス・ベンガル太守連合軍を破り、インド東岸の支配権を確立した戦いは？","プラッシーの戦い","1765年にはベンガル地方の徴税権と行政権を獲得しました。"],[15,"イギリスのインド支配下において、英の直接支配地域と併存した（全体の約45%を占めた）現地の王侯による支配地域を何というか？","藩王国","軍事・外交権はイギリス東インド会社が握っていました。"],[15,"植民地統治下のインド北部に導入された、現地の地主に徴税を請け負わせる間接的な地税制度は？","ザミーンダーリー制","南部では自作農（ライヤット）から直接徴税するライヤットワーリー制が導入されました。"],[15,"1857年、新式銃の弾薬包問題をきっかけとしたインド人傭兵（シパーヒー）の反乱から発展した大規模な反乱は？","インド大反乱","この結果、ムガル帝国は滅亡し、東インド会社も解散してイギリス本国の直接統治が始まりました。","セポイの反乱","シパーヒーの反乱"],[15,"1877年、イギリス首相ディズレーリの主導でヴィクトリア女王が皇帝を兼ねて成立した（首都カルカッタ）国は？","インド帝国","風刺画『新しい王冠を古い王冠と』でも描かれました。"],[15,"インドの指導者ナオロージーが批判した、自由貿易政策や本国への送金によってインドから富が奪われる構造を何というか？","富の流出","インドの貿易黒字は本国へ送金され、イギリスの国際収支の赤字補填に役立ちました。","一方的な富の流出"],[15,"1905年にイギリスが出したベンガル分割令に反対し、翌1906年のカルカッタ大会で国民会議派が採択した4綱領をすべて挙げよ（代表1つでも可）。","スワデーシ・スワラージ・英貨排斥・民族教育","スワデーシ（国産品愛用）・スワラージ（自治獲得）・英貨排斥（イギリス製品不買）・民族教育（ナショナリズム）です。","スワデーシ","スワラージ","英貨排斥","民族教育"]];
+
+let m='choice',qs=[],ngs=[],idx=0,sc=0,ans=false;
+const $=id=>document.getElementById(id);
+const PB={12:[],13:[],14:[],15:[],all:[]};
+D.forEach(x=>{PB[x[0]].push(x[2]);PB.all.push(x[2])});
+
+const shf=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[r[i],r[j]]=[r[j],r[i]]}return r};
+const nrm=s=>s.trim().replace(/[＝=・･\s　]/g,'').replace(/[Ａ-Ｚａ-ｚ０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).toLowerCase();
+
+function sMode(v){m=v;$('mC').classList.toggle('on',v==='choice');$('mI').classList.toggle('on',v==='input');if($('qA').style.display!=='none'&&!ans)ren()}
+function load(){
+  ans=false;const q=qs[idx];
+  $('qC').textContent=`問題 ${idx+1} / ${qs.length}`;
+  $('sC').textContent=`正解: ${sc}`;
+  $('ub').textContent=U[q[0]];
+  $('qt').textContent=q[1];
+  $('fb').style.display='none';$('fb').className='fb';
+  $('bOv').style.display='none';$('bNx').style.display='none';
+  ren();
+}
+function ren(){
+  const q=qs[idx];
+  if(m==='choice'){
+    $('cg').style.display='flex';$('ig').style.display='none';
+    const fg=document.createDocumentFragment();
+    let sm=PB[q[0]].filter(a=>a!==q[2]),pk=shf(sm).slice(0,3);
+    if(pk.length<3)pk=pk.concat(shf(PB.all.filter(a=>a!==q[2]&&!pk.includes(a))).slice(0,3-pk.length));
+    shf([q[2],...pk]).forEach(t=>{
+      const b=document.createElement('button');b.className='ch';b.textContent=t;b.onclick=()=>cCh(b,t);fg.appendChild(b);
+    });
+    $('cg').replaceChildren(fg);
+  }else{
+    $('cg').style.display='none';$('ig').style.display='flex';
+    $('ui').value='';$('ui').disabled=false;
+    $('bSu').style.display='inline-block';$('ui').focus();
+  }
+}
+function cCh(b,t){
+  if(ans)return;ans=true;const q=qs[idx],ok=t===q[2];
+  $('cg').querySelectorAll('.ch').forEach(x=>{
+    x.disabled=true;if(x.textContent===q[2])x.classList.add('ok');else if(x===b&&!ok)x.classList.add('ng');
+  });
+  sFb(ok,q,false,false);
+}
+function cIn(){
+  if(ans)return;ans=true;const q=qs[idx],v=nrm($('ui').value),ok=v!==''&&[q[2],...q.slice(4)].map(nrm).includes(v);
+  $('ui').disabled=true;$('bSu').style.display='none';
+  sFb(ok,q,true,v==='');
+}
+function sFb(ok,q,aOv,isE){
+  $('fb').style.display='block';$('bNx').style.display='inline-block';
+  if(ok){sc++;$('sC').textContent=`正解: ${sc}`;$('fb').classList.add('ok');$('rt').textContent='⭕ 正解！';}
+  else{ngs.push(q);$('fb').classList.add('ng');$('rt').textContent=isE?'💡 解答':'❌ 不正解';if(aOv)$('bOv').style.display='inline-block';}
+  $('ca').textContent=`正解：${q[2]}`;$('nt').textContent=q[3]||'';$('bNx').focus();
+}
+
+function strt(ng){
+  $('qA').style.display='none';$('rS').style.display='none';$('ldr').style.display='block';
+  setTimeout(()=>{
+    if(ng&&ngs.length)qs=shf(ngs);
+    else{const c=$('cat').value;qs=shf(c==='all'?D:D.filter(x=>x[0]==c))}
+    ngs=[];idx=0;sc=0;
+    $('ldr').style.display='none';$('qA').style.display='block';
+    load();
+  }, 200); // 擬似ローディング(200ms)で切り替わりを明示
+}
+
+$('mC').onclick=()=>sMode('choice');$('mI').onclick=()=>sMode('input');
+$('bSt').onclick=()=>strt(false);$('bSu').onclick=cIn;
+$('bOv').onclick=()=>{
+  ngs=ngs.filter(x=>x!==qs[idx]);sc++;$('sC').textContent=`正解: ${sc}`;
+  $('fb').className='fb ok';$('rt').textContent='⭕ 正解に変更';$('bOv').style.display='none';
+};
+$('bNx').onclick=()=>{
+  if(++idx<qs.length)load();
+  else{
+    $('qA').style.display='none';$('rS').style.display='block';
+    const p=Math.round(sc/qs.length*100);
+    $('fs').textContent=`${sc} / ${qs.length} 問正解 (${p}%)`;
+    $('rm').textContent=p===100?'完璧です！':p>=80?'よくできました！':'復習して定着させましょう！';
+    $('bRn').style.display=ngs.length?'inline-block':'none';
+  }
+};
+$('bRa').onclick=()=>strt(false);$('bRn').onclick=()=>strt(true);
+$('ui').onkeypress=e=>{if(e.key==='Enter'){e.preventDefault();ans?$('bNx').click():cIn()}};
+
+// 初期ロード
+strt(false);
+</script>
+</body>
+</html>
